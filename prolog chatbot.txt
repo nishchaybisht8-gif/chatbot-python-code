@@ -1,0 +1,95 @@
+% Simple Prolog Chatbot
+
+% Facts about the chatbot
+bot_name('PrologBot').
+
+% Knowledge base of responses
+response(greeting, 'Hello! How can I help you today?').
+response(greeting, 'Hi there! Nice to meet you!').
+response(greeting, 'Hey! What would you like to chat about?').
+
+response(how_are_you, 'I\'m doing well, thanks for asking!').
+response(how_are_you, 'All systems operational in Prolog land!').
+response(how_are_you, 'Logical and functioning perfectly!').
+
+response(name, 'My name is PrologBot, your logical assistant.').
+response(name, 'I\'m PrologBot, programmed in Prolog!').
+response(name, 'Call me PrologBot!').
+
+response(farewell, 'Goodbye! It was logical chatting with you!').
+response(farewell, 'See you later! Have a great day!').
+response(farewell, 'Bye! Come back for more logical conversations!').
+
+response(thanks, 'You\'re welcome! Happy to help!').
+response(thanks, 'Anytime! That\'s what I\'m here for.').
+
+response(joke, 'Why do Prolog programmers prefer dark mode? Because light attracts bugs!').
+response(joke, 'What do you call a Prolog programmer from Finland? Hel-logic!').
+response(joke, 'Why did the Prolog programmer quit his job? He didn\'t get arrays! :P').
+
+response(help, 'I can respond to greetings, tell jokes, answer basic questions about myself, and say goodbye.').
+response(help, 'Try asking: hello, how are you, tell me a joke, what is your name, or goodbye.').
+
+response(default, 'That\'s interesting! Tell me more.').
+response(default, 'I\'m not sure I understand. Can you rephrase that?').
+response(default, 'Hmm, I\'m still learning. Could you ask something else?').
+
+% Pattern matching rules
+pattern(greeting, ['hello', 'hi', 'hey', 'greetings']).
+pattern(how_are_you, ['how are you', 'how do you do', 'what\'s up']).
+pattern(name, ['your name', 'who are you', 'what are you']).
+pattern(farewell, ['bye', 'goodbye', 'see you', 'exit', 'quit']).
+pattern(thanks, ['thanks', 'thank you', 'appreciate it']).
+pattern(joke, ['joke', 'funny', 'tell me a joke', 'make me laugh']).
+pattern(help, ['help', 'what can you do', 'commands', 'options']).
+
+% Get response for a given intent
+get_response(Intent, Response) :-
+    response(Intent, ResponseList),
+    random_member(Response, ResponseList).
+
+% Find intent based on user input
+find_intent(Input, Intent) :-
+    pattern(Intent, Keywords),
+    member(Keyword, Keywords),
+    sub_atom(Input, _, _, _, Keyword), !.
+
+% Default intent if no match found
+find_intent(_, default).
+
+% Random member predicate
+random_member(Item, List) :-
+    length(List, Len),
+    Len > 0,
+    random(0, Len, Index),
+    nth0(Index, List, Item).
+
+% Main chat loop
+chat :-
+    bot_name(Name),
+    format('~w: Hello! I\'m ~w, your Prolog chatbot. Type "goodbye" to exit.~n', [Name, Name]),
+    chat_loop.
+
+chat_loop :-
+    write('You: '),
+    read_line_to_string(user_input, Input),
+    (   Input == end_of_file -> true
+    ;   process_input(Input),
+        chat_loop
+    ).
+
+process_input(Input) :-
+    string_lower(Input, LowerInput),
+    (   (LowerInput == 'exit'; LowerInput == 'quit'; LowerInput == 'goodbye') 
+    ->  bot_name(Name),
+        get_response(farewell, Response),
+        format('~w: ~w~n', [Name, Response])
+    ;   bot_name(Name),
+        find_intent(LowerInput, Intent),
+        get_response(Intent, Response),
+        format('~w: ~w~n', [Name, Response])
+    ).
+
+% Start the chatbot
+start :-
+    chat.
